@@ -65,6 +65,10 @@ module.exports = function (RED) {
                 timeout,
                 rejectUnauthorized: n.rejectUnauthorized
             }
+            if (n.influxdbVersion === VERSION_18_FLUX) {
+                clientOptions.writeOptions = clientOptions.writeOptions || {};
+                clientOptions.writeOptions.gzipThreshold = undefined;
+            }
             this.client = new InfluxDB(clientOptions);
         }
         this.influxdbVersion = n.influxdbVersion;
