@@ -55,19 +55,26 @@ module.exports = function (RED) {
         } else if (n.influxdbVersion === VERSION_18_FLUX || n.influxdbVersion === VERSION_20) {
             const timeout =  Math.floor(+(n.timeout?n.timeout:10)*1000) // convert from seconds to milliseconds
 
-            const token = n.influxdbVersion === VERSION_18_FLUX ?
-                `${this.credentials.username}:${this.credentials.password}` :
-                this.credentials.token;
-
             clientOptions = {
                 url: n.url,
-                token,
                 timeout,
                 rejectUnauthorized: n.rejectUnauthorized
             }
+
             if (n.influxdbVersion === VERSION_18_FLUX) {
+                const username = this.credentials.username || '';
+                const password = this.credentials.password || '';
+
+                if (username || password) {
+                    const basicCredentials = Buffer.from(`${username}:${password}`).toString('base64');
+                    clientOptions.headers = clientOptions.headers || {};
+                    clientOptions.headers.Authorization = `Basic ${basicCredentials}`;
+                }
+
                 clientOptions.writeOptions = clientOptions.writeOptions || {};
                 clientOptions.writeOptions.gzipThreshold = undefined;
+            } else {
+                clientOptions.token = this.credentials.token;
             }
             this.client = new InfluxDB(clientOptions);
         }
