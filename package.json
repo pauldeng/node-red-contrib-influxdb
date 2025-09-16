@@ -33,7 +33,7 @@
   },
   "dependencies": {
     "influx": "github:pauldeng/node-influx#support-basic-auth",
-    "@influxdata/influxdb-client": "~1.33.2",
+    "@influxdata/influxdb-client": "~1.35.0",
     "lodash": "~4.17.21"
   },
   "engines": {
